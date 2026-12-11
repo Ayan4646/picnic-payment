@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Picnic 2026: Payment</title>
+<meta name="description" content="Pay your share for the family picnic on 28 December 2026 at Susunia, Bankura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --ink:#10302c;
+  --ink-soft:#4b625e;
+  --paper:#f2f6f4;
+  --card:#ffffff;
+  --line:#d6e0dc;
+  --marigold:#f0a800;
+  --marigold-deep:#b97f00;
+  --danger:#b3261e;
+  --ok:#1d6b4f;
+  --radius:14px;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --text:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px 56px}
+
+/* header */
+header.hero{background:var(--ink);color:#fff;padding:42px 18px 74px}
+header.hero .in{max-width:680px;margin:0 auto}
+header.hero p.kicker{margin:0 0 10px;font-size:14px;color:#a9c7c0}
+header.hero h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(30px,7vw,46px);line-height:1.1;letter-spacing:-.01em}
+header.hero p.sub{margin:14px 0 0;color:#cfe2dd;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-size:15px}
+.facts div{color:#fff}
+.facts span{display:block;font-size:12.5px;color:#a9c7c0}
+
+/* ticket-style panel */
+.ticket{background:var(--card);border-radius:var(--radius);margin-top:-44px;box-shadow:0 1px 0 rgba(16,48,44,.06),0 14px 34px -18px rgba(16,48,44,.35);overflow:hidden}
+.section{padding:26px 24px}
+.section + .section{border-top:1px dashed var(--line)}
+h2{margin:0 0 4px;font-family:var(--display);font-size:22px;line-height:1.2}
+.hint{margin:0 0 18px;color:var(--ink-soft);font-size:14.5px}
+
+label{display:block;font-weight:500;font-size:14.5px;margin:0 0 6px}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .15s}
+input:focus{outline:none;border-color:var(--ink)}
+input:focus-visible,button:focus-visible,a.btn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+input.bad{border-color:var(--danger)}
+.err{color:var(--danger);font-size:13.5px;margin:6px 0 0;min-height:0}
+.field{margin-bottom:16px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;width:max-content;overflow:hidden}
+.stepper button{width:52px;height:50px;border:0;background:#f6faf8;font-size:24px;color:var(--ink);cursor:pointer}
+.stepper button:hover{background:#e8f0ed}
+.stepper output{min-width:64px;text-align:center;font-family:var(--display);font-size:24px;font-weight:700}
+.names{display:grid;gap:12px;margin-top:6px}
+
+/* total stub */
+.stub{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;border-radius:12px;padding:16px 20px;margin-top:6px}
+.stub small{display:block;color:#a9c7c0;font-size:13px}
+.stub .sum{font-family:var(--display);font-size:34px;font-weight:700;line-height:1}
+.stub .calc{font-size:14px;color:#cfe2dd;text-align:right}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;font:inherit;font-weight:700;font-size:16.5px;border:0;border-radius:12px;padding:15px 20px;cursor:pointer;text-decoration:none;transition:transform .08s, background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--marigold);color:#241a00}
+.btn.primary:hover{background:#ffb81a}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.wa{background:#1f8f4f;color:#fff}
+.btn[aria-disabled=true],.btn:disabled{background:#dfe7e4;color:#84968f;cursor:not-allowed}
+
+.locked{opacity:.5;pointer-events:none}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:20px}
+#qr{padding:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;min-width:176px;min-height:176px;display:flex;align-items:center;justify-content:center}
+#qr:empty::after{content:"QR appears once the details above are filled in.";font-size:13px;color:var(--ink-soft);text-align:center;padding:10px}
+.upi{font-size:14px;color:var(--ink-soft);text-align:center}
+.upi b{color:var(--ink);word-break:break-all}
+.note{background:#fff8e1;border-left:4px solid var(--marigold);padding:12px 14px;border-radius:8px;font-size:14px;margin-top:18px}
+
+/* result */
+.done{display:none}
+.done.show{display:block}
+.summary{background:#f6faf8;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px}
+.summary dt{color:var(--ink-soft);font-size:13px;margin-top:10px}
+.summary dt:first-child{margin-top:0}
+.summary dd{margin:0;font-weight:500;word-break:break-word}
+.status{display:inline-block;background:#fff4cc;color:#6b4a00;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+.actions{display:grid;gap:12px;margin-top:18px}
+
+footer{max-width:680px;margin:30px auto 0;padding:0 18px;color:var(--ink-soft);font-size:13.5px}
+footer b{color:var(--ink)}
+@media (max-width:480px){.section{padding:22px 18px}.stub{flex-direction:column;align-items:flex-start}.stub .calc{text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="in">
+    <p class="kicker">Family picnic 2026</p>
+    <h1>Pay your share for the picnic</h1>
+    <p class="sub">Choose how many people are coming, add their names, and pay by UPI. It takes about a minute.</p>
+    <div class="facts">
+      <div><span>Date</span>28 December 2026</div>
+      <div><span>Place</span>Susunia, Bankura</div>
+      <div><span>Contribution</span>Rs. 399 per head</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="ticket">
+
+    <!-- Step 1 -->
+    <section class="section" id="s1" aria-labelledby="h1a">
+      <h2 id="h1a">1. Who is coming?</h2>
+      <p class="hint">Include everyone you are paying for, yourself too.</p>
+
+      <div class="field">
+        <label for="headsOut">Number of heads</label>
+        <div class="stepper" role="group" aria-label="Number of heads">
+          <button type="button" id="minus" aria-label="One less">&minus;</button>
+          <output id="headsOut" aria-live="polite">1</output>
+          <button type="button" id="plus" aria-label="One more">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Full name of each person</label>
+        <div class="names" id="names"></div>
+        <p class="err" id="namesErr" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Your mobile number</label>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number">
+        <p class="hint" style="margin:6px 0 0">We will send your acknowledgement to this number.</p>
+        <p class="err" id="phoneErr" role="alert"></p>
+      </div>
+
+      <div class="stub" aria-live="polite">
+        <div><small>Amount to pay</small><div class="sum" id="total">Rs. 399</div></div>
+        <div class="calc" id="calc">Rs. 399 &times; 1 head</div>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="section" id="s2" aria-labelledby="h2a">
+      <h2 id="h2a">2. Pay with UPI</h2>
+      <p class="hint">On a phone, tap the button to open your UPI app with the amount filled in. On a computer, scan the QR code with any UPI app.</p>
+
+      <a class="btn primary" id="payBtn" href="#" aria-disabled="true">Pay with UPI</a>
+
+      <div class="qrbox">
+        <div id="qr" aria-label="UPI QR code"></div>
+        <div class="upi">Paying to <b id="payee"></b><br>UPI ID: <b id="upiId"></b></div>
+      </div>
+
+      <div class="note">Pay only the exact amount shown. After paying, note the <b>12-digit UPI reference number</b> (also called UTR or transaction ID) from your payment app.</div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="section" id="s3" aria-labelledby="h3a">
+      <h2 id="h3a">3. Confirm your payment</h2>
+      <p class="hint">Enter the reference number from your UPI app, then send your confirmation.</p>
+
+      <div class="field">
+        <label for="ref">UPI reference number</label>
+        <input id="ref" type="text" inputmode="numeric" maxlength="12" placeholder="12-digit number" autocomplete="off">
+        <p class="err" id="refErr" role="alert"></p>
+      </div>
+
+      <button class="btn dark" id="submitBtn" type="button">I have paid. Confirm now</button>
+      <p class="err" id="submitErr" role="alert"></p>
+    </section>
+
+    <!-- Done -->
+    <section class="section done" id="done" aria-live="polite">
+      <span class="status">Pending verification</span>
+      <h2>Thank you, your details are in</h2>
+      <p class="hint">Your payment will be checked against our account and you will get an acknowledgement SMS on your number. One last step: send the confirmation on WhatsApp so the organisers have it straight away.</p>
+
+      <dl class="summary" id="summary"></dl>
+
+      <div class="actions">
+        <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <p>Questions? Contact the organisers: <b>Ayan Singha Mahapatra</b> (Chief Organiser), <b>Iman Singha Mahapatra</b> (Executive Office) or <b>Suman Singha Mahapatra</b> (Finance Manager).</p>
+</footer>
+
+<script>
+/* ============ SETTINGS: edit these only ============ */
+const CONFIG = {
+  UPI_ID: "9064628683-7@ybl",          // account that receives the money
+  PAYEE_NAME: "Family Picnic 2026",     // name shown in the UPI app
+  PRICE_PER_HEAD: 399,
+  WHATSAPP_NUMBER: "919064628683",      // country code + number, no + or spaces
+  FORMSPREE_ID: "",                     // paste your Formspree form ID here, e.g. "xyzabcde" (optional)
+  MAX_HEADS: 20
+};
+/* ==================================================== */
+
+const $ = id => document.getElementById(id);
+let heads = 1;
+const nameValues = [];
+
+function amount(){ return heads * CONFIG.PRICE_PER_HEAD; }
+
+function renderNames(){
+  const box = $("names");
+  box.innerHTML = "";
+  for(let i = 0; i < heads; i++){
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.autocomplete = "off";
+    inp.placeholder = "Person " + (i + 1) + " full name";
+    inp.setAttribute("aria-label", "Full name of person " + (i + 1));
+    inp.value = nameValues[i] || "";
+    inp.addEventListener("input", () => { nameValues[i] = inp.value; inp.classList.remove("bad"); refresh(); });
+    box.appendChild(inp);
+  }
+}
+
+function currentNames(){
+  return Array.from({length: heads}, (_, i) => (nameValues[i] || "").trim().replace(/\s+/g, " "));
+}
+function namesValid(){ return currentNames().every(n => n.length >= 2); }
+function phoneValid(){ return /^[6-9]\d{9}$/.test($("phone").value.trim()); }
+function refValid(){ return /^\d{12}$/.test($("ref").value.trim()); }
+
+function upiLink(){
+  const note = "Picnic " + heads + (heads > 1 ? " heads" : " head");
+  return "upi://pay?pa=" + CONFIG.UPI_ID +
+    "&pn=" + encodeURIComponent(CONFIG.PAYEE_NAME) +
+    "&am=" + amount().toFixed(2) +
+    "&cu=INR&tn=" + encodeURIComponent(note);
+}
+
+let lastQr = "";
+function refresh(){
+  $("headsOut").textContent = heads;
+  $("total").textContent = "Rs. " + amount();
+  $("calc").textContent = "Rs. " + CONFIG.PRICE_PER_HEAD + " \u00d7 " + heads + (heads > 1 ? " heads" : " head");
+  $("minus").disabled = heads <= 1;
+  $("plus").disabled = heads >= CONFIG.MAX_HEADS;
+
+  const ready = namesValid() && phoneValid();
+  const pay = $("payBtn");
+  $("s2").classList.toggle("locked", !ready);
+  $("s3").classList.toggle("locked", !ready);
+  pay.setAttribute("aria-disabled", ready ? "false" : "true");
+  pay.textContent = ready ? "Pay Rs. " + amount() + " with UPI" : "Fill in names and mobile number first";
+  pay.href = ready ? upiLink() : "#";
+
+  const q = $("qr");
+  if(ready){
+    const link = upiLink();
+    if(link !== lastQr){
+      q.innerHTML = "";
+      new QRCode(q, {text: link, width: 168, height: 168, colorDark: "#10302c", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+      lastQr = link;
+    }
+  } else { q.innerHTML = ""; lastQr = ""; }
+}
+
+$("payBtn").addEventListener("click", e => { if($("payBtn").getAttribute("aria-disabled") === "true") e.preventDefault(); });
+$("minus").addEventListener("click", () => { if(heads > 1){ heads--; renderNames(); refresh(); } });
+$("plus").addEventListener("click", () => { if(heads < CONFIG.MAX_HEADS){ heads++; renderNames(); refresh(); } });
+$("phone").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); $("phoneErr").textContent = ""; e.target.classList.remove("bad"); refresh(); });
+$("ref").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); $("refErr").textContent = ""; e.target.classList.remove("bad"); });
+
+$("payee").textContent = CONFIG.PAYEE_NAME;
+$("upiId").textContent = CONFIG.UPI_ID;
+
+$("submitBtn").addEventListener("click", async () => {
+  let ok = true;
+  $("namesErr").textContent = $("phoneErr").textContent = $("refErr").textContent = $("submitErr").textContent = "";
+
+  if(!namesValid()){
+    $("namesErr").textContent = "Enter the full name of every person (at least 2 letters each).";
+    Array.from($("names").children).forEach((el, i) => { if(currentNames()[i].length < 2) el.classList.add("bad"); });
+    ok = false;
+  }
+  if(!phoneValid()){
+    $("phoneErr").textContent = "Enter a valid 10-digit mobile number.";
+    $("phone").classList.add("bad"); ok = false;
+  }
+  if(!refValid()){
+    $("refErr").textContent = "Enter the 12-digit UPI reference number from your payment app.";
+    $("ref").classList.add("bad"); ok = false;
+  }
+  if(!ok) return;
+
+  const names = currentNames();
+  const phone = $("phone").value.trim();
+  const ref = $("ref").value.trim();
+  const total = amount();
+  const ackText = "Family Picnic 2026: We have received your details for " + heads + (heads > 1 ? " heads" : " head") +
+    " (Rs. " + total + ", ref " + ref + "). Your payment is being verified and will be confirmed shortly. Picnic: 28 Dec 2026, Susunia, Bankura.";
+
+  const btn = $("submitBtn");
+  btn.disabled = true; btn.textContent = "Sending...";
+
+  if(CONFIG.FORMSPREE_ID){
+    try{
+      const res = await fetch("https://formspree.io/f/" + CONFIG.FORMSPREE_ID, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify({
+          _subject: "Picnic payment: " + names[0] + " (" + heads + " heads, Rs. " + total + ")",
+          names: names.join(", "),
+          heads: heads,
+          amount: "Rs. " + total,
+          payer_phone: phone,
+          upi_reference: ref,
+          tap_to_send_ack_sms: "sms:+91" + phone + "?body=" + encodeURIComponent(ackText)
+        })
+      });
+      if(!res.ok) throw new Error("bad response");
+    }catch(err){
+      $("submitErr").textContent = "Could not send your details. Check your internet connection and try again.";
+      btn.disabled = false; btn.textContent = "I have paid. Confirm now";
+      return;
+    }
+  }
+
+  const waText =
+    "*Picnic payment confirmation*\n" +
+    "Names: " + names.join(", ") + "\n" +
+    "Heads: " + heads + "\n" +
+    "Amount: Rs. " + total + "\n" +
+    "UPI reference: " + ref + "\n" +
+    "Payer phone: " + phone;
+  $("waBtn").href = "https://wa.me/" + CONFIG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(waText);
+
+  const sm = $("summary");
+  sm.innerHTML = "";
+  [["Names", names.join(", ")], ["Heads", String(heads)], ["Amount", "Rs. " + total], ["UPI reference", ref], ["Mobile", phone]]
+    .forEach(([k, v]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      sm.appendChild(dt); sm.appendChild(dd);
+    });
+
+  ["s1", "s2", "s3"].forEach(id => $(id).style.display = "none");
+  $("done").classList.add("show");
+  $("done").scrollIntoView({behavior: "smooth", block: "start"});
+});
+
+renderNames();
+refresh();
+</script>
+</body>
+</html>
