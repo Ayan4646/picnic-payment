@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --ink:#10302c;
@@ -77,9 +76,6 @@ input.bad{border-color:var(--danger)}
 .btn[aria-disabled=true],.btn:disabled{background:#dfe7e4;color:#84968f;cursor:not-allowed}
 
 .locked{opacity:.5;pointer-events:none}
-.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:20px}
-#qr{padding:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;min-width:176px;min-height:176px;display:flex;align-items:center;justify-content:center}
-#qr:empty::after{content:"QR appears once the details above are filled in.";font-size:13px;color:var(--ink-soft);text-align:center;padding:10px}
 .upi{font-size:14px;color:var(--ink-soft);text-align:center}
 .upi b{color:var(--ink);word-break:break-all}
 .note{background:#fff8e1;border-left:4px solid var(--marigold);padding:12px 14px;border-radius:8px;font-size:14px;margin-top:18px}
@@ -153,14 +149,13 @@ footer b{color:var(--ink)}
 
     <!-- Step 2 -->
     <section class="section" id="s2" aria-labelledby="h2a">
-      <h2 id="h2a">2. Pay with UPI</h2>
-      <p class="hint">On a phone, tap the button to open your UPI app with the amount filled in. On a computer, scan the QR code with any UPI app.</p>
+      <h2 id="h2a">2. Pay by UPI</h2>
+      <p class="hint">Tap the button to open your UPI app (PhonePe, Google Pay, Paytm or any other) with the amount already filled in.</p>
 
       <a class="btn primary" id="payBtn" href="#" aria-disabled="true">Pay with UPI</a>
 
       <div class="qrbox">
-        <div id="qr" aria-label="UPI QR code"></div>
-        <div class="upi">Paying to <b id="payee"></b><br>UPI ID: <b id="upiId"></b></div>
+        <div class="upi">Paying to <b id="payee"></b></div>
       </div>
 
       <div class="note">Pay only the exact amount shown. After paying, note the <b>12-digit UPI reference number</b> (also called UTR or transaction ID) from your payment app.</div>
@@ -204,8 +199,8 @@ footer b{color:var(--ink)}
 <script>
 /* ============ SETTINGS: edit these only ============ */
 const CONFIG = {
-  UPI_ID: "9064628683-7@ybl",          // account that receives the money
-  PAYEE_NAME: "Family Picnic 2026",     // name shown in the UPI app
+  UPI_ID: "paytm.s2zpykc@pty",         // merchant UPI ID that receives the money
+  PAYEE_NAME: "Family Picnic 2026",     // use the exact business name shown in the PhonePe Business app
   PRICE_PER_HEAD: 399,
   WHATSAPP_NUMBER: "919064628683",      // country code + number, no + or spaces
   FORMSPREE_ID: "",                     // paste your Formspree form ID here, e.g. "xyzabcde" (optional)
@@ -242,14 +237,12 @@ function phoneValid(){ return /^[6-9]\d{9}$/.test($("phone").value.trim()); }
 function refValid(){ return /^\d{12}$/.test($("ref").value.trim()); }
 
 function upiLink(){
-  const note = "Picnic " + heads + (heads > 1 ? " heads" : " head");
   return "upi://pay?pa=" + CONFIG.UPI_ID +
     "&pn=" + encodeURIComponent(CONFIG.PAYEE_NAME) +
     "&am=" + amount().toFixed(2) +
-    "&cu=INR&tn=" + encodeURIComponent(note);
+    "&cu=INR";
 }
 
-let lastQr = "";
 function refresh(){
   $("headsOut").textContent = heads;
   $("total").textContent = "Rs. " + amount();
@@ -265,15 +258,6 @@ function refresh(){
   pay.textContent = ready ? "Pay Rs. " + amount() + " with UPI" : "Fill in names and mobile number first";
   pay.href = ready ? upiLink() : "#";
 
-  const q = $("qr");
-  if(ready){
-    const link = upiLink();
-    if(link !== lastQr){
-      q.innerHTML = "";
-      new QRCode(q, {text: link, width: 168, height: 168, colorDark: "#10302c", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
-      lastQr = link;
-    }
-  } else { q.innerHTML = ""; lastQr = ""; }
 }
 
 $("payBtn").addEventListener("click", e => { if($("payBtn").getAttribute("aria-disabled") === "true") e.preventDefault(); });
@@ -283,7 +267,6 @@ $("phone").addEventListener("input", e => { e.target.value = e.target.value.repl
 $("ref").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); $("refErr").textContent = ""; e.target.classList.remove("bad"); });
 
 $("payee").textContent = CONFIG.PAYEE_NAME;
-$("upiId").textContent = CONFIG.UPI_ID;
 
 $("submitBtn").addEventListener("click", async () => {
   let ok = true;
