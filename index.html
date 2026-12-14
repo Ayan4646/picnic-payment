@@ -228,6 +228,31 @@ input:focus {
   width: 0%;
 }
 
+.toggle {
+  background: #e8f0eb;
+  color: #15352f;
+  margin-top: 6px;
+}
+
+.payer-list {
+  margin-top: 10px;
+  border-top: 1px solid #e1e9e4;
+  padding-top: 6px;
+}
+
+.payer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f4f2;
+  font-size: 15px;
+}
+
+.payer-row b {
+  word-break: break-word;
+}
+
 .id-item {
   display: flex;
   justify-content: space-between;
@@ -392,17 +417,18 @@ footer {
   <h2>3. Confirm your payment</h2>
 
   <p class="muted">
-    After paying, enter the 12-digit UPI reference number (UTR).
+    After paying, enter the 12-digit UTR number from your payment app.
   </p>
 
-  <label for="utr">UPI reference number</label>
+  <label for="utr">UTR number</label>
 
   <input
     id="utr"
     type="text"
     inputmode="numeric"
     maxlength="12"
-    placeholder="12-digit UPI reference number"
+    placeholder="12-digit UTR number"
+    autocomplete="off"
   >
 
   <button class="btn" id="confirmBtn" type="button" style="background:#15352f;color:white">
@@ -434,7 +460,7 @@ footer {
     <div id="idList"></div>
 
     <p class="muted" style="margin-top:14px">
-      ID cards are issued on the strength of the UTR you entered.
+      ID cards are issued on the strength of the UTR number you entered.
       The organiser verifies each payment against the account.
     </p>
 
@@ -453,6 +479,9 @@ footer {
     <div class="bar"><div id="pBar"></div></div>
     <p class="muted" id="pGoal" style="text-align:right"></p>
   </div>
+
+  <button class="btn toggle" id="showPaid" type="button">SHOW WHO PAID</button>
+  <div class="payer-list" id="payerList" hidden></div>
 </div>
 
 </main>
@@ -550,6 +579,10 @@ function detailsAreValid() {
   );
 }
 
+function utrIsValid() {
+  return /^\d{12}$/.test($("utr").value.trim());
+}
+
 
 // UPDATE PAYMENT QR
 function updateQr() {
@@ -620,6 +653,22 @@ function updateQr() {
 }
 
 
+// SHOW ID CARDS ONLY WHEN A VALID UTR IS ENTERED
+function updateIdCards() {
+
+  const names = getNames();
+  const show = !!names && utrIsValid();
+
+  $("idSection").hidden = !show;
+
+  if (show) {
+    renderIdCards();
+  } else {
+    $("idList").replaceChildren();
+  }
+}
+
+
 // CHANGE NUMBER OF PEOPLE
 function changeHeads(delta) {
 
@@ -632,7 +681,7 @@ function changeHeads(delta) {
 
   renderNames();
   updateQr();
-  hideIdCards();
+  updateIdCards();
 }
 
 $("minus").addEventListener("click", () => changeHeads(-1));
@@ -641,10 +690,19 @@ $("plus").addEventListener("click", () => changeHeads(1));
 
 $("names").addEventListener("input", () => {
   updateQr();
-  if (!$("idSection").hidden) renderIdCards();
+  updateIdCards();
 });
 
-$("mobile").addEventListener("input", updateQr);
+$("mobile").addEventListener("input", () => {
+  updateQr();
+  updateIdCards();
+});
+
+$("utr").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "");
+  e.target.classList.remove("bad");
+  updateIdCards();
+});
 
 
 // DOWNLOAD QR PAYMENT CARD
@@ -788,11 +846,6 @@ function saveBlob(blob, filename) {
 
 
 // ID CARDS
-function hideIdCards() {
-  $("idSection").hidden = true;
-  $("idList").replaceChildren();
-}
-
 function renderIdCards() {
 
   const names = getNames();
@@ -857,6 +910,11 @@ function downloadIdCard(i) {
     return;
   }
 
+  if (!utrIsValid()) {
+    alert("Please enter the 12-digit UTR number first.");
+    return;
+  }
+
   const utr = $("utr").value.trim();
   const mobile = $("mobile").value.trim();
   const name = names[i];
@@ -865,11 +923,16 @@ function downloadIdCard(i) {
   const width = 540;
   const height = 856;
 
+  // Draw at 3x resolution so the card stays sharp on phone screens
+  const SCALE = 3;
+
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * SCALE;
+  canvas.height = height * SCALE;
 
   const ctx = canvas.getContext("2d");
+  ctx.scale(SCALE, SCALE);
+
   const pad = 36;
 
   ctx.fillStyle = "#ffffff";
@@ -919,7 +982,7 @@ function downloadIdCard(i) {
 
   const details = [
     ["MOBILE", mobile],
-    ["UPI REFERENCE", utr],
+    ["UTR NUMBER", utr],
     ["AMOUNT PAID", "₹" + RATE]
   ];
 
@@ -940,8 +1003,7 @@ function downloadIdCard(i) {
 
   ctx.fillStyle = "#62736b";
   ctx.font = "15px Arial";
-  ctx.fillText("Issued by: Ayan Singha Mahapatra, Chief Organiser", pad, 785);
-  ctx.fillText("Verify at the gate. Keep this card with you.", pad, 810);
+  ctx.fillText("Verify at the gate. Keep this card with you.", pad, 795);
 
   canvas.toBlob(blob => {
 
@@ -975,13 +1037,57 @@ async function loadProgress() {
       $("pBar").style.width = Math.min(100, (d.collected / GOAL) * 100) + "%";
       $("pGoal").textContent = "Target ₹" + GOAL;
     }
+
+    renderPayers(d.payers || []);
+
   } catch (err) {
     $("pMoney").textContent = "—";
   }
 }
 
+// WHO PAID LIST (names and amounts only)
+function renderPayers(payers) {
 
-// CONFIRM PAYMENT, SAVE ONE ROW PER PERSON, THEN SHOW ID CARDS
+  const list = $("payerList");
+  list.replaceChildren();
+
+  if (payers.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No payments yet.";
+    list.append(empty);
+    return;
+  }
+
+  payers.forEach(p => {
+
+    const row = document.createElement("div");
+    row.className = "payer-row";
+
+    const name = document.createElement("b");
+    name.textContent = p.name;
+
+    const amt = document.createElement("span");
+    amt.textContent = "₹" + p.amount;
+
+    row.append(name, amt);
+    list.append(row);
+  });
+}
+
+$("showPaid").addEventListener("click", () => {
+
+  const list = $("payerList");
+  const show = list.hidden;
+
+  list.hidden = !show;
+  $("showPaid").textContent = show ? "HIDE WHO PAID" : "SHOW WHO PAID";
+
+  if (show) loadProgress();
+});
+
+
+// SAVE ONE ROW PER PERSON, THEN SHOW ID CARDS
 $("confirmBtn").addEventListener("click", async () => {
 
   $("error").textContent = "";
@@ -998,8 +1104,8 @@ $("confirmBtn").addEventListener("click", async () => {
     $("error").textContent = "Please enter a valid 10-digit Indian mobile number.";
     return;
   }
-  if (!/^\d{12}$/.test(utr)) {
-    $("error").textContent = "Please enter the 12-digit UPI reference number.";
+  if (!utrIsValid()) {
+    $("error").textContent = "Please enter the 12-digit UTR number.";
     return;
   }
 
@@ -1034,8 +1140,7 @@ $("confirmBtn").addEventListener("click", async () => {
       throw new Error(d.message || "Save failed");
     }
 
-    renderIdCards();
-    $("idSection").hidden = false;
+    updateIdCards();
     $("idSection").scrollIntoView({ behavior: "smooth", block: "start" });
     loadProgress();
 
@@ -1065,8 +1170,8 @@ $("whatsappBtn").addEventListener("click", () => {
     $("error").textContent = "Please enter a valid 10-digit Indian mobile number.";
     return;
   }
-  if (!/^\d{12}$/.test(utr)) {
-    $("error").textContent = "Please enter the 12-digit UPI reference number.";
+  if (!utrIsValid()) {
+    $("error").textContent = "Please enter the 12-digit UTR number.";
     return;
   }
 
@@ -1077,7 +1182,7 @@ Names: ${names.join(", ")}
 Number of people: ${count}
 QR amount: ₹${count * RATE}
 Payer mobile: ${mobile}
-UPI reference: ${utr}
+UTR number: ${utr}
 Payee: ${PAYEE}
 
 Please verify the actual amount received.
@@ -1097,6 +1202,7 @@ Please verify the actual amount received.
 // INITIALIZE WEBSITE
 renderNames();
 updateQr();
+updateIdCards();
 loadProgress();
 setInterval(loadProgress, 60000);
 
