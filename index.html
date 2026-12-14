@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -174,6 +173,11 @@ input:focus {
   text-decoration: none;
 }
 
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 .download {
   background: #15352f;
   color: white;
@@ -202,6 +206,33 @@ input:focus {
 .error {
   font-size: 13px;
   color: #b3261e;
+}
+
+.id-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e1e9e4;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.id-item span {
+  font-weight: bold;
+  word-break: break-word;
+}
+
+.id-item button {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #15352f;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 hr {
@@ -315,12 +346,6 @@ footer {
       UPI ID: <b id="upiDisplay"></b>
     </p>
 
-    <button class="btn secondary" id="copyUpi" type="button">
-      COPY UPI ID
-    </button>
-
-    <p class="muted" id="copyStatus" role="status"></p>
-
     <div class="note">
       <b>Before confirming payment:</b>
       Check that the receiver is Suman Singha Mahapatra
@@ -329,14 +354,14 @@ footer {
 
     <p class="muted">
       If you are using the same phone to pay, show the QR
-      on another screen or use the copied UPI ID.
+      on another screen or download the payment card.
     </p>
 
   </section>
 
   <hr>
 
-  <h2>3. Send payment confirmation</h2>
+  <h2>3. Confirm your payment</h2>
 
   <p class="muted">
     After paying, enter the 12-digit UPI reference number (UTR).
@@ -352,6 +377,10 @@ footer {
     placeholder="12-digit UPI reference number"
   >
 
+  <button class="btn dark" id="confirmBtn" type="button" style="background:#15352f;color:white">
+    I HAVE PAID. GET MY ID CARDS
+  </button>
+
   <button class="btn whatsapp" id="whatsappBtn" type="button">
     SEND CONFIRMATION ON WHATSAPP
   </button>
@@ -362,6 +391,26 @@ footer {
     WhatsApp confirmation is only a notification.
     Payment is confirmed after the organiser verifies the amount received.
   </p>
+
+  <section id="idSection" hidden>
+
+    <hr>
+
+    <h2>4. Your ID cards</h2>
+
+    <p class="muted">
+      Download one ID card for each person. Save them to your phone gallery
+      and show them at the picnic.
+    </p>
+
+    <div id="idList"></div>
+
+    <p class="muted" style="margin-top:14px">
+      ID cards are issued on the strength of the UTR you entered.
+      The organiser verifies each payment against the account.
+    </p>
+
+  </section>
 
 </div>
 </main>
@@ -440,7 +489,7 @@ function getNames() {
 }
 
 
-// VALIDATION - FIXED
+// VALIDATION
 function detailsAreValid() {
 
   const names = getNames();
@@ -470,7 +519,6 @@ function updateQr() {
 
   if (!ready) {
     holder.replaceChildren();
-    $("copyStatus").textContent = "";
     return;
   }
 
@@ -537,57 +585,19 @@ function changeHeads(delta) {
 
   renderNames();
   updateQr();
+  hideIdCards();
 }
 
 $("minus").addEventListener("click", () => changeHeads(-1));
 
 $("plus").addEventListener("click", () => changeHeads(1));
 
-$("names").addEventListener("input", updateQr);
+$("names").addEventListener("input", () => {
+  updateQr();
+  if (!$("idSection").hidden) renderIdCards();
+});
 
 $("mobile").addEventListener("input", updateQr);
-
-
-// COPY UPI ID
-$("copyUpi").addEventListener("click", async () => {
-
-  let copied = false;
-
-  try {
-
-    if (navigator.clipboard && window.isSecureContext) {
-
-      await navigator.clipboard.writeText(UPI_ID);
-
-      copied = true;
-    }
-
-  } catch (error) {}
-
-  if (!copied) {
-
-    const field = document.createElement("textarea");
-
-    field.value = UPI_ID;
-    field.style.position = "fixed";
-    field.style.left = "-9999px";
-
-    document.body.appendChild(field);
-
-    field.select();
-
-    try {
-      copied = document.execCommand("copy");
-    } catch (error) {}
-
-    field.remove();
-  }
-
-  $("copyStatus").textContent = copied
-    ? "UPI ID copied successfully."
-    : "Please copy the UPI ID shown above manually.";
-
-});
 
 
 // DOWNLOAD QR PAYMENT CARD
@@ -692,23 +702,7 @@ $("downloadQr").addEventListener("click", () => {
         return;
       }
 
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "Family-Picnic-2026-Payment-QR.png";
-
-      document.body.appendChild(link);
-
-      link.click();
-
-      link.remove();
-
-      setTimeout(
-        () => URL.revokeObjectURL(url),
-        1500
-      );
+      saveBlob(blob, "Family-Picnic-2026-Payment-QR.png");
 
     }, "image/png");
   }
@@ -736,6 +730,194 @@ $("downloadQr").addEventListener("click", () => {
 
     source.src = qrImage.src;
   }
+
+});
+
+
+// SAVE A FILE TO THE DEVICE
+function saveBlob(blob, filename) {
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+
+// ID CARDS
+function hideIdCards() {
+  $("idSection").hidden = true;
+  $("idList").replaceChildren();
+}
+
+function renderIdCards() {
+
+  const names = getNames();
+
+  if (!names) return;
+
+  const list = $("idList");
+  list.replaceChildren();
+
+  names.forEach((name, i) => {
+
+    const row = document.createElement("div");
+    row.className = "id-item";
+
+    const label = document.createElement("span");
+    label.textContent = name;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Download";
+    btn.addEventListener("click", () => downloadIdCard(i));
+
+    row.append(label, btn);
+    list.append(row);
+  });
+}
+
+function cardNumber(i) {
+  return "PICNIC-2026-" + String(i + 1).padStart(2, "0");
+}
+
+function downloadIdCard(i) {
+
+  const names = getNames();
+
+  if (!names) {
+    alert("Please fill in every name first.");
+    return;
+  }
+
+  const utr = $("utr").value.trim();
+  const mobile = $("mobile").value.trim();
+  const name = names[i];
+
+  const width = 1000;
+  const height = 620;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+
+  // CARD BODY
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, height, 36);
+  ctx.fill();
+
+  // HEADER BAND
+  ctx.fillStyle = "#15352f";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, 150, 36);
+  ctx.fill();
+  ctx.fillRect(0, 100, width, 50);
+
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#c8ded4";
+  ctx.font = "bold 24px Arial";
+  ctx.fillText("FAMILY PICNIC 2026", 60, 62);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 42px Arial";
+  ctx.fillText("Participant ID Card", 60, 115);
+
+  // ACCENT
+  ctx.fillStyle = "#f0b323";
+  ctx.fillRect(0, 150, width, 6);
+
+  // NAME
+  ctx.fillStyle = "#62736b";
+  ctx.font = "bold 22px Arial";
+  ctx.fillText("NAME", 60, 215);
+
+  ctx.fillStyle = "#15352f";
+  ctx.font = "bold 58px Arial";
+  ctx.fillText(name, 60, 280, width - 120);
+
+  // DETAILS
+  const details = [
+    ["CARD NO.", cardNumber(i)],
+    ["MOBILE", mobile],
+    ["UPI REF.", utr],
+    ["AMOUNT", "₹" + RATE]
+  ];
+
+  details.forEach(([label, value], idx) => {
+
+    const x = 60 + (idx % 2) * 460;
+    const y = 360 + Math.floor(idx / 2) * 110;
+
+    ctx.fillStyle = "#62736b";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText(label, x, y);
+
+    ctx.fillStyle = "#15352f";
+    ctx.font = "bold 30px Arial";
+    ctx.fillText(value, x, y + 40);
+  });
+
+  // FOOTER
+  ctx.fillStyle = "#62736b";
+  ctx.font = "22px Arial";
+  ctx.fillText("28 December 2026 · Susunia, Bankura", 60, 575);
+
+  canvas.toBlob(blob => {
+
+    if (!blob) {
+      alert("Could not create the ID card. Please try again.");
+      return;
+    }
+
+    const safe = name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+
+    saveBlob(blob, "ID-Card-" + (safe || (i + 1)) + ".png");
+
+  }, "image/png");
+}
+
+
+// CONFIRM PAYMENT, THEN SHOW ID CARDS
+$("confirmBtn").addEventListener("click", () => {
+
+  $("error").textContent = "";
+
+  const names = getNames();
+  const mobile = $("mobile").value.trim();
+  const utr = $("utr").value.trim();
+
+  if (!names) {
+    $("error").textContent = "Please enter the full name of every person.";
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    $("error").textContent = "Please enter a valid 10-digit Indian mobile number.";
+    return;
+  }
+
+  if (!/^\d{12}$/.test(utr)) {
+    $("error").textContent = "Please enter the 12-digit UPI reference number.";
+    return;
+  }
+
+  renderIdCards();
+  $("idSection").hidden = false;
+  $("idSection").scrollIntoView({ behavior: "smooth", block: "start" });
 
 });
 
