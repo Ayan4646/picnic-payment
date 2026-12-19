@@ -104,18 +104,22 @@ p { margin: 0 0 12px; }
   color: var(--ink);
 }
 
+/* Logo mark — SVG sits inside this gradient tile */
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   display: grid;
   place-items: center;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: -.02em;
   box-shadow: 0 4px 14px -4px rgba(232, 93, 42, 0.5);
+  flex: none;
+}
+
+.brand-mark svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .header-meta {
@@ -888,7 +892,14 @@ footer {
   <div class="wrap">
     <div class="header-inner">
       <div class="brand">
-        <span class="brand-mark">FP</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 10h14l-1.6 8.2a1.5 1.5 0 0 1-1.47 1.2H8.07a1.5 1.5 0 0 1-1.47-1.2L5 10Z" fill="#ffffff" fill-opacity="0.95"/>
+            <path d="M8.4 10c0-2.6 1.6-4.6 3.6-4.6s3.6 2 3.6 4.6" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M9.5 13.2v3.4M12 13.2v3.4M14.5 13.2v3.4" stroke="#e85d2a" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+            <circle cx="12" cy="4.2" r="1.4" fill="#ffffff"/>
+          </svg>
+        </span>
         Family Picnic
       </div>
       <div class="header-meta">
@@ -1602,20 +1613,17 @@ async function loadProgress() {
   }
 }
 
-/* Returns { time: "HH:MM", date: "DD.MM.YYYY" } in IST. */
 function formatISTParts(timeStr) {
   if (!timeStr) return { time: "", date: "" };
   const s = String(timeStr).trim();
 
   let d = null;
 
-  // If string contains a clear timezone indicator, parse it and convert to IST.
   if (/T\d{2}:\d{2}/.test(s) || /\b(GMT|UTC)\b/i.test(s) || /Z$/i.test(s)) {
     const parsed = new Date(s);
     if (!isNaN(parsed.getTime())) d = parsed;
   }
 
-  // Try a few common non-ISO formats as a fallback (already in IST).
   if (!d) {
     const normalized = s.replace(/\//g, "-");
     const guess = new Date(normalized);
@@ -1638,7 +1646,6 @@ function formatISTParts(timeStr) {
     return { time, date };
   }
 
-  // Time-only string — assume it's already in IST.
   let time = "";
   const ampmMatch = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
   if (ampmMatch) {
@@ -1704,14 +1711,11 @@ function renderPayers(payers) {
   });
 }
 
-/* Show/Hide details — behaves exactly like the expense report toggle.
-   Password is asked once, the first time; after that it just toggles. */
 $("showDetails").addEventListener("click", async () => {
   $("detailsError").textContent = "";
 
   const list = $("payerList");
 
-  // Toggle closed
   if (detailsOpen) {
     detailsOpen = false;
     list.hidden = true;
@@ -1719,7 +1723,6 @@ $("showDetails").addEventListener("click", async () => {
     return;
   }
 
-  // First time: ask for admin code
   if (!detailsUnlocked) {
     const entered = prompt("Enter admin code to see details:");
     if (entered === null) return;
@@ -1743,7 +1746,6 @@ $("showDetails").addEventListener("click", async () => {
     detailsUnlocked = true;
     renderPayers(d.payers || []);
   } else {
-    // Already unlocked — just refresh silently (ignore errors, keep last data)
     loadProgress();
   }
 
